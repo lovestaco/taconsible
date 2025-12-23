@@ -1,0 +1,70 @@
+---
+# tasks file for roles/zotero
+
+- name: Check if Zotero is already installed
+  command: which zotero
+  register: zotero_check
+  changed_when: false
+  failed_when: false
+
+- name: Check if Zotero repository is configured
+  stat:
+    path: /etc/apt/sources.list.d/zotero.list
+  register: zotero_repo_check
+  when: zotero_install_method == "deb_repo"
+
+- name: Install Zotero via Debian repository
+  block:
+    - name: Add Zotero repository
+      shell: |
+        curl -sL {{ zotero_repo_install_script }} | bash
+      args:
+        creates: /etc/apt/sources.list.d/zotero.list
+      when: 
+        - zotero_install_method == "deb_repo"
+        - not (zotero_repo_check.stat.exists | default(false))
+      become: yes
+      register: repo_added
+
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 0
+      become: yes
+      when: 
+        - zotero_install_method == "deb_repo"
+        - repo_added.changed | default(false) or not (zotero_repo_check.stat.exists | default(false))
+
+    - name: Install Zotero package
+      apt:
+        name: "{{ zotero_package_name }}"
+        state: present
+        update_cache: yes
+        cache_valid_time: 0
+      become: yes
+      when: zotero_install_method == "deb_repo"
+
+  when: 
+    - zotero_install_method == "deb_repo"
+    - zotero_check.rc != 0
+
+- name: Verify Zotero installation
+  command: zotero --version
+  register: zotero_version
+  changed_when: false
+  failed_when: false
+
+- name: Display Zotero version
+  debug:
+    msg: "Zotero installed successfully. Version: {{ zotero_version.stdout | default('Unable to determine version') }}"
+  when: zotero_version.rc == 0
+
+# Future: Backup task (stubbed for scalability)
+# - name: Backup Zotero data
+#   include_tasks: backup.yml
+#   when: zotero_enable_backup
+
+# Future: Dark theme installation (stubbed for scalability)
+# - name: Install Zotero dark theme
+#   include_tasks: theme.yml
+#   when: zotero_enable_dark_theme

@@ -1,0 +1,12 @@
+---
+# Repository installation script URL
+zotero_repo_install_script: "https://raw.githubusercontent.com/retorquere/zotero-deb/master/install.sh"
+
+# Package name
+zotero_package_name: "zotero"
+
+# Official tarball download URL (for future tarball method)
+zotero_tarball_url: "https://www.zotero.org/download/client/dl?channel=release&platform=linux-x86_64"
+
+# Desktop file name
+zotero_desktop_file: "zotero.desktop"

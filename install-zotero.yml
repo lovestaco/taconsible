@@ -1,0 +1,8 @@
+---
+- name: Install Zotero on Linux Mint
+  hosts: localhost
+  connection: local
+  become: yes
+  roles:
+    - roles/zotero
+

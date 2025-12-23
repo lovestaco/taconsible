@@ -1,0 +1,13 @@
+---
+# Installation method: "deb_repo" (Debian repository) or "tarball" (official tarball)
+zotero_install_method: "deb_repo"
+
+# Installation path for tarball method (future use)
+zotero_install_path: "/opt/zotero"
+
+# Feature flags for future enhancements
+zotero_enable_backup: false
+zotero_enable_dark_theme: false
+
+# User configuration (for desktop file creation, future use)
+zotero_user: "{{ ansible_user_id | default(ansible_env.USER) }}"
